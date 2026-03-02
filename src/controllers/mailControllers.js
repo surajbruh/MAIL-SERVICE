@@ -1,20 +1,30 @@
-import { Mail } from "../models/mailModel.js";
+import "dotenv/config";
+import nodemailer from "nodemailer";
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  port: 587,
+  secure: false,
+  auth: {
+    user: process.env.GOOGLE_MAIL_ADDRESS,
+    pass: process.env.GOOGLE_APP_PASSWORD,
+  },
+});
 
 export const postMail = async (req, res) => {
   try {
     const { fullName, email, subject, message } = req.body;
 
-    const newMail = await Mail.create({
-      fullName,
-      email,
+    await transporter.sendMail({
+      from: process.env.GOOGLE_MAIL_ADDRESS,
+      to: process.env.EMAIL_RECIPIENT,
       subject,
-      message,
+      text: message,
     });
 
-    res.status(201).json({
+    return res.status(200).json({
       success: true,
-      message: "Mail created successfully",
-      mail: newMail,
+      message: "Form submitted & email sent successfully!",
     });
   } catch (error) {
     console.error("PostMail controller error:", error);

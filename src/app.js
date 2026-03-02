@@ -2,7 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 
 import router from "./routes/indexRoutes.js";
-import connectDB from "./config/db.config.js";
+import connectDB from "./config/dbConfig.js";
 
 dotenv.config({});
 
