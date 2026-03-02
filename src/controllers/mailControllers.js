@@ -16,7 +16,7 @@ export const postMail = async (req, res) => {
     const { fullName, email, subject, message } = req.body;
 
     await transporter.sendMail({
-      from: process.env.GOOGLE_MAIL_ADDRESS,
+      from: { name: "Suraj Yadav", address: process.env.GOOGLE_MAIL_ADDRESS },
       to: process.env.EMAIL_RECIPIENT,
       subject,
       text: message,
