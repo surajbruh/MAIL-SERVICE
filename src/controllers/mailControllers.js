@@ -1,5 +1,6 @@
 import "dotenv/config";
 import nodemailer from "nodemailer";
+import forminit from "../config/forminitConfig.js";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -28,6 +29,49 @@ export const postMail = async (req, res) => {
     });
   } catch (error) {
     console.error("PostMail controller error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong",
+    });
+  }
+};
+
+export const testMail = async (req, res) => {
+  const { fullName, email, subject, message } = req.body;
+
+  try {
+    const { data, redirectUrl, error } = await forminit.submit(
+      process.env.FORM_ID,
+      {
+        blocks: [
+          {
+            type: "sender",
+            properties: {
+              email,
+              fullName,
+            },
+          },
+          {
+            type: "text",
+            name: "subject",
+            value: subject,
+          },
+          {
+            type: "text",
+            name: "message",
+            value: message,
+          },
+        ],
+      },
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Form submitted successfully!",
+    });
+  } catch (error) {
+    console.error("TestMail controller error:", error);
 
     return res.status(500).json({
       success: false,
