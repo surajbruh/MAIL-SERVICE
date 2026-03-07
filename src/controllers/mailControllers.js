@@ -15,33 +15,50 @@ const transporter = nodemailer.createTransport({
 });
 
 export const postMail = async (req, res) => {
-  try {
-    const { fullName, email, subject, message } = req.body;
+  const { fullName, email, subject, message } = req.body;
 
+  let emailSent = false;
+
+  try {
     await transporter.sendMail({
       from: { name: "Suraj Yadav", address: process.env.GOOGLE_MAIL_ADDRESS },
       to: process.env.EMAIL_RECIPIENT,
       subject,
-      text: message,
+      text: `
+            Name: ${fullName}
+            Email: ${email}
+
+            Message:
+            ${message}
+            `,
     });
 
-    const newMail = await Mail.create({
+    emailSent = true;
+  } catch (error) {
+    console.error("Email sending failed:", error);
+  }
+
+  try {
+    await Mail.create({
       fullName,
       email,
       subject,
       message,
+      emailSent,
     });
 
     return res.status(200).json({
       success: true,
-      message: "Form submitted & email sent successfully!",
+      message: emailSent
+        ? "Form submitted & email sent successfully!"
+        : "Form submitted but email failed to send.",
     });
-  } catch (error) {
-    console.error("PostMail controller error:", error);
+  } catch (dbError) {
+    console.error("Database error:", dbError);
 
     return res.status(500).json({
       success: false,
-      message: "Something went wrong",
+      message: "Failed to save form data",
     });
   }
 };
