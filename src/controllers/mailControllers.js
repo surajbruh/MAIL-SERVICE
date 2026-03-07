@@ -2,6 +2,8 @@ import "dotenv/config";
 import nodemailer from "nodemailer";
 import forminit from "../config/forminitConfig.js";
 
+import { Mail } from "../models/mailModel.js";
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   port: 587,
@@ -21,6 +23,13 @@ export const postMail = async (req, res) => {
       to: process.env.EMAIL_RECIPIENT,
       subject,
       text: message,
+    });
+
+    const newMail = await Mail.create({
+      fullName,
+      email,
+      subject,
+      message,
     });
 
     return res.status(200).json({
